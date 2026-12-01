@@ -1,0 +1,53 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import PostCard from '../components/PostCard.astro';
+
+const posts = (await getCollection('blog')).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+const latest = posts.slice(0, 3);
+---
+
+<Layout>
+  <section class="mx-auto w-full max-w-5xl px-6 pt-16 pb-20 md:pt-24">
+    <Hero />
+  </section>
+
+  <section class="mx-auto w-full max-w-5xl px-6 pb-20">
+    <div class="mb-5 flex items-baseline justify-between gap-4 border-b border-line pb-4">
+      <h2 class="flex items-baseline gap-3 text-lg font-medium">
+        <span class="font-mono text-xs text-muted">02</span>
+        Writing
+      </h2>
+      <a href="/blog" class="text-sm text-secondary transition-colors duration-150 ease-out hover:text-accent">All posts →</a>
+    </div>
+    <div class="flex flex-col gap-4">
+      {
+        latest.map((post) => <PostCard post={post} />)
+      }
+    </div>
+  </section>
+
+  <section class="mx-auto w-full max-w-5xl px-6 pb-24">
+    <h2 class="flex items-baseline gap-3 border-b border-line pb-4 text-lg font-medium">
+      <span class="font-mono text-xs text-muted">03</span>
+      Currently
+    </h2>
+    <div class="mt-5 grid gap-px border border-line bg-line sm:grid-cols-3">
+      <div class="bg-surface p-6">
+        <p class="font-mono text-xs text-muted">Studying</p>
+        <p class="mt-2 text-sm leading-6 text-secondary">Computer science at the University of Indonesia</p>
+      </div>
+      <div class="bg-surface p-6">
+        <p class="font-mono text-xs text-muted">Working in</p>
+        <p class="mt-2 text-sm leading-6 text-secondary">TypeScript, Astro, and modern CSS</p>
+      </div>
+      <div class="bg-surface p-6">
+        <p class="font-mono text-xs text-muted">Writing about</p>
+        <p class="mt-2 text-sm leading-6 text-secondary">Algorithms, accessibility, and performance</p>
+      </div>
+    </div>
+  </section>
+</Layout>

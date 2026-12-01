@@ -1,0 +1,100 @@
+---
+const nodes = [
+  { letter: 'V', x: 52, y: 186, order: 1 },
+  { letter: 'I', x: 112, y: 96, order: 2 },
+  { letter: 'N', x: 170, y: 180, order: 3 },
+  { letter: 'C', x: 230, y: 76, order: 4 },
+  { letter: 'E', x: 288, y: 168, order: 5 },
+  { letter: 'N', x: 346, y: 92, order: 6 },
+  { letter: 'T', x: 400, y: 184, order: 7 },
+];
+const traversal = [
+  [0, 1],
+  [1, 2],
+  [2, 3],
+  [3, 4],
+  [4, 5],
+  [5, 6],
+];
+const branches = [
+  [0, 3],
+  [1, 5],
+  [2, 6],
+  [4, 6],
+];
+---
+
+<div class="rounded-2xl border border-line bg-surface p-5 shadow-[0_8px_24px_rgba(31,27,22,0.05)]">
+  <div class="flex items-start justify-between gap-4">
+    <div>
+      <p class="font-mono text-xs text-muted">Traversal log</p>
+      <h2 class="mt-1 text-base font-medium">Depth-first search</h2>
+    </div>
+    <span class="font-mono text-xs text-muted">7 nodes</span>
+  </div>
+
+  <svg viewBox="0 0 452 240" class="mt-4 w-full" role="img" aria-label="Depth-first search visiting the letters VINCENT in order">
+    {
+      branches.map(([from, to]) => (
+        <line
+          x1={nodes[from].x}
+          y1={nodes[from].y}
+          x2={nodes[to].x}
+          y2={nodes[to].y}
+          stroke="var(--color-line)"
+          stroke-width="1"
+        />
+      ))
+    }
+    {
+      traversal.map(([from, to]) => (
+        <line
+          x1={nodes[from].x}
+          y1={nodes[from].y}
+          x2={nodes[to].x}
+          y2={nodes[to].y}
+          stroke="var(--color-accent)"
+          stroke-opacity="0.55"
+          stroke-width="1.5"
+        />
+      ))
+    }
+    {
+      nodes.map((node, index) => (
+        <g>
+          <circle
+            cx={node.x}
+            cy={node.y}
+            r="16"
+            fill={index === nodes.length - 1 ? 'var(--color-accent)' : 'var(--color-surface)'}
+            stroke="var(--color-accent)"
+            stroke-width="1.5"
+          />
+          <text
+            x={node.x}
+            y={node.y + 1}
+            text-anchor="middle"
+            dominant-baseline="middle"
+            font-family="IBM Plex Mono, monospace"
+            font-size="13"
+            font-weight="500"
+            fill={index === nodes.length - 1 ? 'var(--color-surface)' : 'var(--color-ink)'}
+          >
+            {node.letter}
+          </text>
+          <text
+            x={node.x + 14}
+            y={node.y - 14}
+            font-family="IBM Plex Mono, monospace"
+            font-size="10"
+            fill="var(--color-muted)"
+          >
+            {node.order}
+          </text>
+        </g>
+      ))
+    }
+  </svg>
+
+  <p class="mt-3 font-mono text-xs text-muted">V → I → N → C → E → N → T</p>
+</div>

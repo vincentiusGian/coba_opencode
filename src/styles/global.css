@@ -1,0 +1,148 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@import "katex/dist/katex.min.css";
+
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Newsreader", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  --color-paper: #f7f5ef;
+  --color-surface: #fdfbf7;
+  --color-raised: #f0ece2;
+  --color-line: rgb(31 27 22 / 0.1);
+  --color-ink: #1f1b16;
+  --color-secondary: #5e554a;
+  --color-muted: #7b7266;
+  --color-accent: #2f56a3;
+  --color-accent-soft: #e7edf8;
+}
+
+html {
+  color-scheme: light;
+  scrollbar-color: var(--color-line) var(--color-paper);
+}
+
+body {
+  @apply bg-paper font-sans text-ink antialiased;
+}
+
+::selection {
+  background-color: var(--color-accent-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+.prose-note {
+  color: var(--color-secondary);
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.prose-note :where(p, ul, ol, li, blockquote, table, th, td) {
+  color: var(--color-secondary);
+}
+
+.prose-note :where(p) {
+  line-height: 1.8;
+}
+
+.prose-note :where(h1, h2, h3, h4) {
+  color: var(--color-ink);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.prose-note :where(h2) {
+  margin-top: 40px;
+  margin-bottom: 12px;
+  font-size: 22px;
+}
+
+.prose-note :where(h3) {
+  margin-top: 32px;
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+.prose-note :where(a) {
+  color: var(--color-accent);
+  text-decoration-color: rgb(47 86 163 / 0.35);
+}
+
+.prose-note :where(a:hover) {
+  text-decoration-color: var(--color-accent);
+}
+
+.prose-note :where(strong) {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.prose-note :where(ul, ol) {
+  padding-left: 24px;
+}
+
+.prose-note :where(li + li) {
+  margin-top: 8px;
+}
+
+.prose-note :where(code) {
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  padding: 0.1em 0.3em;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  color: var(--color-ink);
+}
+
+.prose-note :where(pre) {
+  background: var(--color-raised);
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  padding: 16px;
+  overflow-x: auto;
+  color: var(--color-ink);
+}
+
+.prose-note :where(pre code) {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+}
+
+.prose-note :where(blockquote) {
+  border-left: 2px solid var(--color-accent);
+  padding-left: 16px;
+  color: var(--color-secondary);
+}
+
+.prose-note :where(hr) {
+  border-color: var(--color-line);
+  margin-top: 40px;
+  margin-bottom: 40px;
+}
+
+.prose-note :where(table) {
+  border-color: var(--color-line);
+}
+
+.prose-note :where(th, td) {
+  border-color: var(--color-line);
+  padding: 8px 12px;
+}
+
+.prose-note .katex {
+  color: var(--color-ink);
+}

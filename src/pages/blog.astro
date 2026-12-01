@@ -8,15 +8,25 @@ const posts = (await getCollection('blog')).sort(
 );
 ---
 
-<Layout title="Blog" description="Notes on algorithms, accessibility, and building for the web.">
-  <section class="mx-auto w-full max-w-5xl px-6 pt-16 pb-24">
-    <p class="font-mono text-xs text-muted">Index</p>
-    <h1 class="mt-4 font-display text-4xl leading-tight tracking-[-0.02em] md:text-5xl">Blog</h1>
-    <p class="mt-4 max-w-2xl text-[15px] leading-7 text-secondary">
-      Notes on algorithms, accessibility, and building for the web — {posts.length} posts so far.
-    </p>
+<Layout title="Blog" description="Thoughts, tutorials, and notes on building for the web.">
+  <section class="mx-auto max-w-3xl px-6 pt-14 pb-20">
+    <div class="border border-line bg-panel">
+      <div class="flex items-center justify-between border-b border-line bg-panel2 px-4 py-2 text-[11px] text-faint">
+        <span>./blog/</span>
+        <span class="text-net">INDEX</span>
+      </div>
+      <div class="p-6">
+        <h1 class="text-3xl font-medium tracking-tight">
+          <span class="text-net">> </span>blog
+        </h1>
+        <p class="mt-2 text-sm text-faint">
+          Thoughts, tutorials, and notes on building for the web.
+          {posts.length} post{posts.length === 1 ? '' : 's'} so far
+        </p>
+      </div>
+    </div>
 
-    <div class="mt-10 flex flex-col gap-4">
+    <div class="mt-6 flex flex-col gap-3">
       {posts.map((post) => <PostCard post={post} />)}
     </div>
   </section>

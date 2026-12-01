@@ -1,100 +1,186 @@
 ---
-const nodes = [
-  { letter: 'V', x: 52, y: 186, order: 1 },
-  { letter: 'I', x: 112, y: 96, order: 2 },
-  { letter: 'N', x: 170, y: 180, order: 3 },
-  { letter: 'C', x: 230, y: 76, order: 4 },
-  { letter: 'E', x: 288, y: 168, order: 5 },
-  { letter: 'N', x: 346, y: 92, order: 6 },
-  { letter: 'T', x: 400, y: 184, order: 7 },
-];
-const traversal = [
-  [0, 1],
-  [1, 2],
-  [2, 3],
-  [3, 4],
-  [4, 5],
-  [5, 6],
-];
-const branches = [
-  [0, 3],
-  [1, 5],
-  [2, 6],
-  [4, 6],
-];
+// GraphVisualizer.astro
+// Force-directed graph, DFS auto-loop, spelling "VINCENT", edges random.
+//
+// Install dulu:
+//   npm install force-graph
+//
+// Taro di src/components/GraphVisualizer.astro, panggil di page manapun:
+//   <GraphVisualizer />
 ---
 
-<div class="rounded-2xl border border-line bg-surface p-5 shadow-[0_8px_24px_rgba(31,27,22,0.05)]">
-  <div class="flex items-start justify-between gap-4">
-    <div>
-      <p class="font-mono text-xs text-muted">Traversal log</p>
-      <h2 class="mt-1 text-base font-medium">Depth-first search</h2>
-    </div>
-    <span class="font-mono text-xs text-muted">7 nodes</span>
-  </div>
+<div id="graph-container"></div>
 
-  <svg viewBox="0 0 452 240" class="mt-4 w-full" role="img" aria-label="Depth-first search visiting the letters VINCENT in order">
-    {
-      branches.map(([from, to]) => (
-        <line
-          x1={nodes[from].x}
-          y1={nodes[from].y}
-          x2={nodes[to].x}
-          y2={nodes[to].y}
-          stroke="var(--color-line)"
-          stroke-width="1"
-        />
-      ))
-    }
-    {
-      traversal.map(([from, to]) => (
-        <line
-          x1={nodes[from].x}
-          y1={nodes[from].y}
-          x2={nodes[to].x}
-          y2={nodes[to].y}
-          stroke="var(--color-accent)"
-          stroke-opacity="0.55"
-          stroke-width="1.5"
-        />
-      ))
-    }
-    {
-      nodes.map((node, index) => (
-        <g>
-          <circle
-            cx={node.x}
-            cy={node.y}
-            r="16"
-            fill={index === nodes.length - 1 ? 'var(--color-accent)' : 'var(--color-surface)'}
-            stroke="var(--color-accent)"
-            stroke-width="1.5"
-          />
-          <text
-            x={node.x}
-            y={node.y + 1}
-            text-anchor="middle"
-            dominant-baseline="middle"
-            font-family="IBM Plex Mono, monospace"
-            font-size="13"
-            font-weight="500"
-            fill={index === nodes.length - 1 ? 'var(--color-surface)' : 'var(--color-ink)'}
-          >
-            {node.letter}
-          </text>
-          <text
-            x={node.x + 14}
-            y={node.y - 14}
-            font-family="IBM Plex Mono, monospace"
-            font-size="10"
-            fill="var(--color-muted)"
-          >
-            {node.order}
-          </text>
-        </g>
-      ))
-    }
-  </svg>
+<style>
+  #graph-container {
+    width: 100%;
+    height: 100%;
+  }
+</style>
 
-  <p class="mt-3 font-mono text-xs text-muted">V → I → N → C → E → N → T</p>
-</div>
+<script>
+  import ForceGraph from 'force-graph';
+
+  type GNode = { id: number; label: string; x?: number; y?: number; fx?: number; fy?: number };
+  type GLink = { source: number | GNode; target: number | GNode };
+
+  const container = document.getElementById('graph-container') as HTMLDivElement;
+
+  // id tetep angka unik (index), label yang nampilin hurufnya —
+  // biar huruf dobel kayak N di "VINCENT" gak bentrok jadi satu node.
+  const word = 'VINCENT';
+  const nodes: GNode[] = word.split('').map((ch, i) => ({ id: i, label: ch }));
+
+  // Random graph generator: rantai wajib 0-1-2-...-n (ini yang jamin DFS
+  // selalu urut ngikutin urutan huruf, karena node i+1 selalu jadi neighbor
+  // terkecil yang belum dikunjungi pas DFS di node i) + edge random ekstra
+  // buat cabang, biar bentuknya gak jadi garis lurus/pohon condong.
+  function buildOrderedLinksWithBranches(nodeCount: number, extraEdgeCount: number): GLink[] {
+    const links: GLink[] = [];
+
+    // rantai utama: jamin urutan DFS = 0,1,2,...,n-1
+    for (let i = 0; i < nodeCount - 1; i++) {
+      links.push({ source: i, target: i + 1 });
+    }
+
+    // edge random ekstra buat cabang — aman ditambahin ke node manapun,
+    // gak bakal ganggu urutan DFS karena i+1 tetep neighbor terkecil
+    // yang belum dikunjungi waktu node i diproses.
+    const existing = new Set(links.map((l) => `${l.source}-${l.target}`));
+    let added = 0;
+    let guard = 0;
+    while (added < extraEdgeCount && guard < extraEdgeCount * 20) {
+      guard++;
+      const a = Math.floor(Math.random() * nodeCount);
+      const b = Math.floor(Math.random() * nodeCount);
+      if (a === b) continue;
+      const key1 = `${a}-${b}`;
+      const key2 = `${b}-${a}`;
+      if (existing.has(key1) || existing.has(key2)) continue;
+      links.push({ source: a, target: b });
+      existing.add(key1);
+      added++;
+    }
+
+    return links;
+  }
+
+  const data: { nodes: GNode[]; links: GLink[] } = {
+    nodes,
+    links: buildOrderedLinksWithBranches(nodes.length, 8),
+  };
+
+  function nodeIdOf(x: number | GNode): number {
+    return typeof x === 'object' ? x.id : x;
+  }
+
+  function buildAdjList(): Map<number, number[]> {
+    const adj = new Map<number, number[]>();
+    data.nodes.forEach((n) => adj.set(n.id, []));
+    data.links.forEach((l) => {
+      const a = nodeIdOf(l.source);
+      const b = nodeIdOf(l.target);
+      adj.get(a)?.push(b);
+      adj.get(b)?.push(a);
+    });
+    return adj;
+  }
+
+  function computeDFS(adj: Map<number, number[]>, start: number): number[] {
+    const visited = new Set<number>();
+    const order: number[] = [];
+    function dfs(u: number) {
+      visited.add(u);
+      order.push(u);
+      const neighbors = (adj.get(u) || []).slice().sort((a, b) => a - b);
+      for (const v of neighbors) if (!visited.has(v)) dfs(v);
+    }
+    dfs(start);
+    return order;
+  }
+
+  // ---------- Traversal state ----------
+  const adj = buildAdjList();
+  const visitOrder = data.nodes.length ? computeDFS(adj, data.nodes[0].id) : [];
+  let visitedSet = new Set<number>();
+  let currentNode: number | null = null;
+
+  function step() {
+    let idx = -1;
+    const interval = setInterval(() => {
+      idx++;
+      if (idx >= visitOrder.length) {
+        idx = -1;
+        visitedSet = new Set();
+        currentNode = null;
+        graph.graphData(data);
+        return;
+      }
+      const node = visitOrder[idx];
+      currentNode = node;
+      visitedSet.add(node);
+      graph.graphData(data);
+    }, 650);
+    return interval;
+  }
+
+  // ---------- Graph render ----------
+  const graph = new ForceGraph(container)
+    .graphData(data)
+    .backgroundColor('#00000000') // transparan biar nyatu sama background app
+    .nodeRelSize(6)
+    .linkColor((link: any) => {
+      const a = nodeIdOf(link.source);
+      const b = nodeIdOf(link.target);
+      return visitedSet.has(a) && visitedSet.has(b) ? 'rgba(74, 222, 128, 0.8)' : 'rgba(150,150,160,0.5)';
+    })
+    .linkWidth((link: any) => {
+      const a = nodeIdOf(link.source);
+      const b = nodeIdOf(link.target);
+      return visitedSet.has(a) && visitedSet.has(b) ? 2.5 : 1;
+    })
+    .nodeCanvasObject((node: any, ctx: CanvasRenderingContext2D, globalScale: number) => {
+      const isCurrent = node.id === currentNode;
+      const isVisited = visitedSet.has(node.id);
+      const r = isCurrent ? 9 : 6;
+
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, r, 0, 2 * Math.PI, false);
+
+      ctx.fillStyle = isCurrent ? '#000000' : isVisited ? '#198451' : '#2B7CD7';
+      ctx.fill();
+
+      if (isCurrent) {
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+      }
+
+      const fontSize = 11 / globalScale;
+      ctx.font = `bold ${fontSize}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(node.label, node.x, node.y);
+    })
+    .nodeCanvasObjectMode(() => 'replace')
+    .enableNodeDrag(false) // node gak bisa digeser lagi
+    .enableZoomInteraction(false) // gak bisa di-zoom (scroll/pinch)
+    .enablePanInteraction(false); // gak bisa di-geser/pan kanvasnya
+
+  graph.width(container.clientWidth);
+  graph.height(container.clientHeight);
+
+  // fix blur/pecah di layar HDPI (retina/HP/tablet) — canvas di-render
+  // sesuai devicePixelRatio biar tajam, bukan cuma di-stretch CSS.
+  // @ts-ignore - pixelRatio ada di runtime API force-graph walau gak selalu ke-type
+  if (typeof (graph as any).pixelRatio === 'function') {
+    (graph as any).pixelRatio(Math.min(window.devicePixelRatio || 1, 3));
+  }
+
+  window.addEventListener('resize', () => {
+    graph.width(container.clientWidth);
+  });
+
+  step();
+</script>

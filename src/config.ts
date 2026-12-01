@@ -1,7 +1,7 @@
 export const SITE = {
   title: 'Vincentius Gian',
   description:
-    'Portfolio and notes of Vincentius Gian, a computer science student building careful interfaces for the web.',
+    'Portfolio and blog of Vincentius Gian — web developer crafting simple, fast, and thoughtful digital experiences.',
   url: 'https://cobaopencode.vercel.app',
   nav: [
     { label: 'Home', href: '/' },

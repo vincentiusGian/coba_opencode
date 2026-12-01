@@ -17,6 +17,8 @@
     "@tailwindcss/typography": "^0.5.20",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.3.2",
+    "astro-typewriter": "^1.2.0",
+    "force-graph": "^1.51.4",
     "katex": "^0.16.47",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",

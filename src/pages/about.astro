@@ -4,33 +4,42 @@ import { SITE } from '../config';
 ---
 
 <Layout title="About" description={`About ${SITE.title}.`}>
-  <article class="mx-auto w-full max-w-3xl px-6 pt-16 pb-24">
-    <p class="font-mono text-xs text-muted">Profile</p>
-    <h1 class="mt-4 font-display text-4xl leading-tight tracking-[-0.02em] md:text-5xl">About</h1>
+  <section class="mx-auto max-w-3xl px-6 pt-14 pb-20">
+    <div class="border border-line bg-panel">
+      <div class="flex items-center justify-between border-b border-line bg-panel2 px-4 py-2 text-[11px] text-faint">
+        <span>./about/</span>
+        <span class="text-net">PROFILE</span>
+      </div>
+      <div class="p-6">
+        <h1 class="text-3xl font-medium tracking-tight">
+          <span class="text-net">> </span>about me
+        </h1>
 
-    <div class="prose-note mt-10">
-      <p>
-        I'm {SITE.title}, a computer science student who cares about the details that make
-        software feel effortless. I've spent the last few years building fast, accessible,
-        and lasting interfaces for the browser.
-      </p>
-      <h2>What I do</h2>
-      <p>
-        I work across the full stack but live mostly in the front end — turning messy problems
-        into clean, component-driven interfaces. My current stack of choice is TypeScript, Astro,
-        and modern CSS.
-      </p>
-      <h2>A few things I care about</h2>
-      <ul>
-        <li>Web performance you can feel, not just measure</li>
-        <li>Accessibility built in from the start</li>
-        <li>Simple, honest design that gets out of the way</li>
-        <li>Writing things down, because future me will thank me</li>
-      </ul>
-      <h2>Get in touch</h2>
-      <p>
-        The best way to reach me is on <a href={SITE.socials[0].href} target="_blank" rel="noreferrer">GitHub</a>.
-      </p>
+        <div class="prose-dark mt-6">
+          <p>
+            I'm {SITE.title}, a web developer who cares about the details that make
+            software feel effortless. I've spent the last few years building fast,
+            accessible, and lasting interfaces for the browser.
+          </p>
+          <h2>What I do</h2>
+          <p>
+            I work across the full stack but live mostly in the front-end — turning
+            messy problems into clean, component-driven interfaces. My current stack
+            of choice is TypeScript, Astro, and modern CSS.
+          </p>
+          <h2>A few things I care about</h2>
+          <ul>
+            <li>Web performance — the kind you can feel, not just measure.</li>
+            <li>Accessibility baked in from the start, not bolted on later.</li>
+            <li>Simple, honest design that gets out of the user's way.</li>
+            <li>Writing things down, because future-you will thank you.</li>
+          </ul>
+          <h2>Get in touch</h2>
+          <p>
+            The best way to reach me is on <a href={SITE.socials[0].href} target="_blank" rel="noreferrer">GitHub</a>.
+          </p>
+        </div>
+      </div>
     </div>
-  </article>
+  </section>
 </Layout>
